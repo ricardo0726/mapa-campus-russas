@@ -1,4 +1,4 @@
-# 🗺️ Mapa Campus Russas
+# 🗺️ MapaCampusRussas
 
 Catálogo interativo de Pontos de Interesse (POIs) do Campus Russas da
 Universidade Federal do Ceará (UFC) — salas, blocos, laboratórios e serviços,
@@ -34,17 +34,20 @@ teoria) num app Android completo.
 
 Em desenvolvimento, construído dia a dia com commits incrementais.
 
-- [ ] Camada Domain (modelos, use cases, contrato do repositório)
+- [x] Camada Domain (modelos, use cases, contrato do repositório)
 - [ ] Camada Data — Room (persistência local)
 - [ ] Camada Data — Supabase/PostGIS (backend remoto)
 - [ ] Sincronização offline-first + WorkManager
-- [ ] Tela do mapa com marcadores
+- [ ] Planta própria do campus disponível offline, com marcadores e seletor de andar (térreo e 1º andar)
 - [ ] Busca de POIs
 - [ ] Detalhes do POI (Bottom Sheet)
-- [ ] Localização do usuário no mapa
-- [ ] Rastreamento em segundo plano (Foreground Service)
+- [ ] Localização do usuário no mapa enquanto o app estiver aberto
 - [ ] Testes automatizados
 - [ ] README final com arquitetura, screenshots e GIF de demonstração
+
+### Após a v1.0
+
+- [ ] Rastreamento em segundo plano (Foreground Service)
 
 ## 🏗️ Arquitetura
 
@@ -52,7 +55,7 @@ Em desenvolvimento, construído dia a dia com commits incrementais.
 presentation/  Compose UI + ViewModels
 domain/        Modelos, contratos de repositório e use cases (Kotlin puro)
 data/          Room (local) + Supabase (remoto), estratégia offline-first
-service/       Foreground Service de localização
+service/       Foreground Service de localização (após a v1.0)
 di/            Módulos Hilt
 ```
 
