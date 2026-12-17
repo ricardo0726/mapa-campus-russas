@@ -34,7 +34,7 @@ teoria) num app Android completo.
 
 Em desenvolvimento, construído dia a dia com commits incrementais.
 
-- [x] Camada Domain (modelos, use cases, contrato do repositório)
+- ✅ **Camada Domain** (modelos, use cases, contrato do repositório)
 - [ ] Camada Data — Room (persistência local)
 - [ ] Camada Data — Supabase/PostGIS (backend remoto)
 - [ ] Sincronização offline-first + WorkManager
