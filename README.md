@@ -35,6 +35,8 @@ teoria) num app Android completo.
 Em desenvolvimento, construído dia a dia com commits incrementais.
 
 - ✅ **Camada Domain** (modelos, use cases, contrato do repositório)
+- ✅ **Configuração do Gradle, KSP e Hilt**
+- ✅ **Testes unitários dos quatro casos de uso do domínio**
 - [ ] Camada Data — Room (persistência local)
 - [ ] Camada Data — Supabase/PostGIS (backend remoto)
 - [ ] Sincronização offline-first + WorkManager
@@ -42,7 +44,7 @@ Em desenvolvimento, construído dia a dia com commits incrementais.
 - [ ] Busca de POIs
 - [ ] Detalhes do POI (Bottom Sheet)
 - [ ] Localização do usuário no mapa enquanto o app estiver aberto
-- [ ] Testes automatizados
+- [ ] Testes das camadas de dados e de interface
 - [ ] README final com arquitetura, screenshots e GIF de demonstração
 
 ### Após a v1.0
@@ -61,6 +63,19 @@ di/            Módulos Hilt
 
 Detalhes completos das decisões de arquitetura serão documentados aqui
 conforme o projeto avança.
+
+## 🧪 Testes unitários
+
+Os 10 testes de [PoiUseCasesTest](app/src/test/java/com/ricardocarvalho/mapacampusrussas/domain/usecase/PoiUseCasesTest.kt)
+verificam a busca, as atualizações do catálogo, os detalhes por ID e os resultados
+da sincronização. Um repositório em memória simula os dados e as falhas de rede.
+
+Com o JDK e o Android SDK configurados, execute na raiz do projeto pelo PowerShell
+sem precisar de emulador ou credenciais do Supabase.
+
+```powershell
+.\gradlew.bat :app:testDebugUnitTest
+```
 
 ## ▶️ Como rodar
 
