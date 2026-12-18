@@ -37,7 +37,8 @@ Em desenvolvimento, construído dia a dia com commits incrementais.
 - ✅ **Camada Domain** (modelos, use cases, contrato do repositório)
 - ✅ **Configuração do Gradle, KSP e Hilt**
 - ✅ **Testes unitários dos quatro casos de uso do domínio**
-- [ ] Camada Data — Room (persistência local)
+- ✅ **Room** — tabela de POIs, consultas locais e esquema do banco na versão 1
+- [ ] Fornecer o banco e o DAO pelo Hilt e integrar o repositório
 - [ ] Camada Data — Supabase/PostGIS (backend remoto)
 - [ ] Sincronização offline-first + WorkManager
 - [ ] Planta própria do campus disponível offline, com marcadores e seletor de andar (térreo e 1º andar)
@@ -75,6 +76,16 @@ sem precisar de emulador ou credenciais do Supabase.
 
 ```powershell
 .\gradlew.bat :app:testDebugUnitTest
+```
+
+## 🗄️ Testes do Room
+
+Os três testes de `PoiDaoTest` usam um banco em memória no Android. Eles verificam
+a leitura do catálogo, a atualização por ID e a busca por nome, bloco ou categoria.
+Com um emulador ou dispositivo conectado, execute na raiz do projeto
+
+```powershell
+.\gradlew.bat :app:connectedDebugAndroidTest
 ```
 
 ## ▶️ Como rodar
