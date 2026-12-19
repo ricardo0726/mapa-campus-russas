@@ -38,7 +38,9 @@ Em desenvolvimento, construído dia a dia com commits incrementais.
 - ✅ **Configuração do Gradle, KSP e Hilt**
 - ✅ **Testes unitários dos quatro casos de uso do domínio**
 - ✅ **Room** — tabela de POIs, consultas locais e esquema do banco na versão 1
-- [ ] Fornecer o banco e o DAO pelo Hilt e integrar o repositório
+- ✅ **Hilt** — banco Room em disco e DAO compartilhados pelo aplicativo
+- ✅ **DataStore** — armazenamento do horário da última sincronização bem-sucedida
+- [ ] Integrar o repositório ao Room, ao DataStore e ao Supabase
 - [ ] Camada Data — Supabase/PostGIS (backend remoto)
 - [ ] Sincronização offline-first + WorkManager
 - [ ] Planta própria do campus disponível offline, com marcadores e seletor de andar (térreo e 1º andar)
@@ -78,10 +80,14 @@ sem precisar de emulador ou credenciais do Supabase.
 .\gradlew.bat :app:testDebugUnitTest
 ```
 
-## 🗄️ Testes do Room
+## 🗄️ Testes de armazenamento local no Android
 
 Os três testes de `PoiDaoTest` usam um banco em memória no Android. Eles verificam
 a leitura do catálogo, a atualização por ID e a busca por nome, bloco ou categoria.
+Os três testes de `LocalStorageTest` verificam as dependências fornecidas pelo Hilt,
+a ausência de horário antes da primeira sincronização e a leitura do último horário
+após reabrir o DataStore. As gravações usam arquivos temporários isolados.
+
 Com um emulador ou dispositivo conectado, execute na raiz do projeto
 
 ```powershell
