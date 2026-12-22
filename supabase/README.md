@@ -1,5 +1,16 @@
 # Catálogo do campus
 
+## Projeto MapaCampusRussas
+
+A migração e os dados iniciais já foram aplicados pelo SQL Editor. Não os execute
+novamente nesse projeto. Antes de usar a CLI para novas migrações, confira o histórico
+remoto e registre a migração inicial como aplicada se ela estiver ausente.
+
+Na validação sem login, a API REST retornou seis ambientes em `poi_view` e a revisão
+2 do catálogo com planta v1 em `catalog_version`. Para repetir a consulta, use a
+chave publicável no cabeçalho `apikey` em requisições GET a `/rest/v1/catalog_version`
+e `/rest/v1/poi_view`. A revisão e a quantidade podem mudar com novas edições.
+
 ## Instalação em um projeto Supabase novo
 
 1. Abra o SQL Editor como administrador e execute [a migração](migrations/20261222000000_catalog.sql) uma vez.
@@ -35,7 +46,7 @@ de escrita nas tabelas de ambientes e professores, inclusive em rascunhos. O hor
 igual ao mudar um professor. Use a revisão global para detectar essa mudança.
 O campo `map_version` identifica a revisão das plantas incluídas no APK.
 
-Para fotos, planeja-se o bucket `poi-photos` com arquivos públicos aprovados em
-`<uuid-do-ambiente>/<arquivo>`. Guarde as URLs em `photo_urls`. A criação do bucket
-e a configuração de upload administrativo são separadas desta migração. Arquivos
-públicos continuam acessíveis pela URL mesmo se o ambiente voltar a rascunho.
+No Storage, o bucket público `poi-photos` foi criado separadamente da migração.
+Envie apenas fotos aprovadas pelo painel administrativo, em `<uuid-do-ambiente>/<arquivo>`,
+e guarde as URLs em `photo_urls`. Mantenha a escrita restrita à administração.
+Qualquer pessoa com a URL pode acessar a foto mesmo se o ambiente voltar a rascunho.

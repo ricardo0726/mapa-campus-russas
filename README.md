@@ -26,7 +26,7 @@ Veja as [decisões de produto e arquitetura](docs/DECISIONS.md).
 - **Kotlin** + **Jetpack Compose** (UI 100% declarativa)
 - **Clean Architecture** + **MVVM** + **Unidirectional Data Flow (UDF)**
 - **Room** — persistência local, fonte única de verdade (offline-first)
-- **Supabase** — [esquema PostgreSQL do catálogo](supabase/README.md) e Storage para fotos (planejado)
+- **Supabase** — [esquema PostgreSQL do catálogo](supabase/README.md) e Storage para fotos
 - **Hilt** — injeção de dependência
 - **Coroutines + Flow** — concorrência e reatividade
 - **Compose Canvas** — renderização planejada dos SVGs próprios
@@ -46,7 +46,7 @@ Em desenvolvimento.
 - ✅ **Catálogo local** — 24 categorias, vínculo com vetores e busca local por unidade, siglas e professores
 - ✅ Plantas SVG v1 incluídas no APK — [térreo](app/src/main/assets/maps/v1/floor_0.svg) e [primeiro andar](app/src/main/assets/maps/v1/floor_1.svg)
 - ✅ **PostgreSQL** — tabelas de ambientes, professores e versões, políticas de leitura e testes locais
-- [ ] Aplicar a migração no Supabase e validar o acesso pela API
+- ✅ **Supabase** — catálogo publicado com seis locais iniciais, leitura validada pela API e bucket público `poi-photos`
 - [ ] Integrar o repositório e carregar o JSON inicial no Room
 - [ ] Verificar a versão do catálogo a cada 24 horas e sob demanda
 - [ ] Renderizar as plantas no Canvas e permitir a troca de andar
