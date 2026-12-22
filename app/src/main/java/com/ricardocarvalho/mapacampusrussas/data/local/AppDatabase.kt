@@ -5,8 +5,8 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 
 /** Banco local do catálogo do campus. */
-@Database(entities = [PoiEntity::class], version = 1, exportSchema = true)
-@TypeConverters(PhotoUrlConverters::class)
+@Database(entities = [PoiEntity::class], version = 2, exportSchema = true)
+@TypeConverters(StringListConverters::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun poiDao(): PoiDao
 }

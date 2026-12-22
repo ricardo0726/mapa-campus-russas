@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.room.Room
 import com.ricardocarvalho.mapacampusrussas.data.local.AppDatabase
+import com.ricardocarvalho.mapacampusrussas.data.local.MIGRATION_1_2
 import com.ricardocarvalho.mapacampusrussas.data.local.PoiDao
 import dagger.Module
 import dagger.Provides
@@ -23,7 +24,9 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): AppDatabase =
-        Room.databaseBuilder(context, AppDatabase::class.java, "mapa_campus_russas.db").build()
+        Room.databaseBuilder(context, AppDatabase::class.java, "mapa_campus_russas.db")
+            .addMigrations(MIGRATION_1_2)
+            .build()
 
     @Provides
     @Singleton

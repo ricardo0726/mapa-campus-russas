@@ -15,18 +15,22 @@ data class PoiEntity(
     val block: String,
     val category: Category,
     val description: String,
-    val latitude: Double,
-    val longitude: Double,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
     val photoUrls: List<String>,
     val openingHours: String,
     val floor: Int?,
     val isAccessible: Boolean,
-    val lastUpdatedAt: Long
+    val lastUpdatedAt: Long,
+    val vectorId: String? = null,
+    val unit: String? = null,
+    val aliases: List<String> = emptyList(),
+    val professorNames: List<String> = emptyList()
 )
 
-class PhotoUrlConverters {
+class StringListConverters {
     @TypeConverter
-    fun encode(urls: List<String>): String = Json.encodeToString(urls)
+    fun encode(values: List<String>): String = Json.encodeToString(values)
 
     @TypeConverter
     fun decode(json: String): List<String> = Json.decodeFromString(json)

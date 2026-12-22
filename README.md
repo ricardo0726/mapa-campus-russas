@@ -11,40 +11,45 @@ com busca, detalhes e suporte offline.
 
 ## 📖 Sobre o projeto
 
-Ideia: ajudar estudantes e visitantes a se localizarem no Campus Russas —
-pesquisar uma sala, bloco ou serviço e ver no mapa como chegar até lá, mesmo
-sem conexão com a internet.
+O objetivo é ajudar estudantes e visitantes a encontrar salas, professores e
+serviços nas plantas do campus, inclusive sem internet. A v1.0 destacará o
+destino. O cálculo de rotas está previsto para a v1.1.
 
 Este repositório também é um projeto de estudo/portfólio, construído em
 público, do zero, com Clean Architecture aplicada de forma real (não só em
 teoria) num app Android completo.
 
-## 🧱 Stack
+Veja as [decisões de produto e arquitetura](docs/DECISIONS.md).
+
+## 🧱 Tecnologias em uso e planejadas
 
 - **Kotlin** + **Jetpack Compose** (UI 100% declarativa)
 - **Clean Architecture** + **MVVM** + **Unidirectional Data Flow (UDF)**
 - **Room** — persistência local, fonte única de verdade (offline-first)
-- **Supabase** (PostgreSQL + PostGIS) — backend e catálogo remoto de POIs
+- **Supabase** — PostgreSQL para o catálogo e Storage para fotos (planejado)
 - **Hilt** — injeção de dependência
 - **Coroutines + Flow** — concorrência e reatividade
-- **Google Maps SDK** (`maps-compose`) — mapa interativo
-- **WorkManager** — sincronização periódica em segundo plano
+- **Compose Canvas** — renderização planejada dos SVGs próprios
+- **Fused Location Provider** — localização externa aproximada (planejada)
+- **WorkManager** — verificação periódica do catálogo (planejada)
 
 ## 🚧 Status do projeto
 
-Em desenvolvimento, construído dia a dia com commits incrementais.
+Em desenvolvimento.
 
 - ✅ **Camada Domain** (modelos, use cases, contrato do repositório)
 - ✅ **Configuração do Gradle, KSP e Hilt**
 - ✅ **Testes unitários dos quatro casos de uso do domínio**
-- ✅ **Room** — tabela de POIs, consultas locais e esquema do banco na versão 1
+- ✅ **Room** — esquema v2 e migração a partir da v1
 - ✅ **Hilt** — banco Room em disco e DAO compartilhados pelo aplicativo
 - ✅ **DataStore** — armazenamento do horário da última sincronização bem-sucedida
-- [ ] Integrar o repositório ao Room, ao DataStore e ao Supabase
-- [ ] Camada Data — Supabase/PostGIS (backend remoto)
-- [ ] Sincronização offline-first + WorkManager
-- [ ] Planta própria do campus disponível offline, com marcadores e seletor de andar (térreo e 1º andar)
-- [ ] Busca de POIs
+- ✅ **Catálogo local** — 24 categorias, vínculo com vetores e busca local por unidade, siglas e professores
+- ✅ Plantas SVG v1 incluídas no APK — [térreo](app/src/main/assets/maps/v1/floor_0.svg) e [primeiro andar](app/src/main/assets/maps/v1/floor_1.svg)
+- [ ] Modelar o catálogo, professores, versões e políticas de leitura no Supabase
+- [ ] Integrar o repositório e carregar o JSON inicial no Room
+- [ ] Verificar a versão do catálogo a cada 24 horas e sob demanda
+- [ ] Renderizar as plantas no Canvas e permitir a troca de andar
+- [ ] Interface de pesquisa, filtros, favoritos e histórico local
 - [ ] Detalhes do POI (Bottom Sheet)
 - [ ] Localização do usuário no mapa enquanto o app estiver aberto
 - [ ] Testes das camadas de dados e de interface
@@ -52,7 +57,7 @@ Em desenvolvimento, construído dia a dia com commits incrementais.
 
 ### Após a v1.0
 
-- [ ] Rastreamento em segundo plano (Foreground Service)
+- [ ] Rotas com origem e destino manuais, links diretos e fotos offline opcionais
 
 ## 🏗️ Arquitetura
 
@@ -60,7 +65,6 @@ Em desenvolvimento, construído dia a dia com commits incrementais.
 presentation/  Compose UI + ViewModels
 domain/        Modelos, contratos de repositório e use cases (Kotlin puro)
 data/          Room (local) + Supabase (remoto), estratégia offline-first
-service/       Foreground Service de localização (após a v1.0)
 di/            Módulos Hilt
 ```
 
@@ -82,8 +86,8 @@ sem precisar de emulador ou credenciais do Supabase.
 
 ## 🗄️ Testes de armazenamento local no Android
 
-Os três testes de `PoiDaoTest` usam um banco em memória no Android. Eles verificam
-a leitura do catálogo, a atualização por ID e a busca por nome, bloco ou categoria.
+Os testes de `PoiDaoTest` verificam leitura, atualização e pesquisa em memória.
+`MigrationTest` abre uma base criada com o esquema v1 e valida a migração para v2.
 Os três testes de `LocalStorageTest` verificam as dependências fornecidas pelo Hilt,
 a ausência de horário antes da primeira sincronização e a leitura do último horário
 após reabrir o DataStore. As gravações usam arquivos temporários isolados.
@@ -96,8 +100,10 @@ Com um emulador ou dispositivo conectado, execute na raiz do projeto
 
 ## ▶️ Como rodar
 
-Instruções de setup (chaves de API, Supabase, etc.) serão adicionadas assim
-que o app tiver sua primeira versão funcional.
+Abra o projeto no Android Studio com o SDK 35 instalado, sincronize o Gradle e
+execute o módulo `app`. A tela ainda é a inicial do projeto. O mapa e o catálogo
+não estão conectados à interface. Para gerar o APK de debug pelo PowerShell,
+execute `.\gradlew.bat :app:assembleDebug`.
 
 ## 📄 Licença
 

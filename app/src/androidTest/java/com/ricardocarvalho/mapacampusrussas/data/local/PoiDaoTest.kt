@@ -19,12 +19,12 @@ class PoiDaoTest {
     private lateinit var dao: PoiDao
     private val lab = PoiEntity(
         id = "lab", name = "Redes", block = "Bloco A", category = Category.LABORATORIO,
-        description = "", latitude = 0.0, longitude = 0.0,
+        description = "", vectorId = "p11-044",
         photoUrls = listOf("https://example.org/a,b.jpg", "https://example.org/c.jpg"),
         openingHours = "", floor = 1, isAccessible = true, lastUpdatedAt = 1L
     )
     private val hall = lab.copy(
-        id = "hall", name = "Auditório", block = "Bloco B", category = Category.AUDITORIO,
+        id = "hall", vectorId = "p0-009", name = "Auditório", block = "Bloco B", category = Category.AUDITORIO,
         floor = null, photoUrls = emptyList()
     )
 
@@ -33,6 +33,19 @@ class PoiDaoTest {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         database = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
         dao = database.poiDao()
+    }
+
+    @Test
+    fun searchesLocalMetadataWithoutAccentsOrCaseRestrictions() = runBlocking {
+        val entry = lab.copy(
+            unit = "Unidade II", aliases = listOf("LAR", "Redes, sala A"),
+            professorNames = listOf("Ana Lúcia", "João Silva")
+        )
+        dao.upsertAll(listOf(entry))
+        for (query in listOf("unidade ii", "lar", "redes, sala", "lucia", "JOAO", "laboratorio")) {
+            assertEquals(query, listOf(entry), dao.searchPois(query).first())
+        }
+        assertEquals(24, Category.entries.size)
     }
 
     @After

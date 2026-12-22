@@ -10,11 +10,15 @@ data class Poi(
     val block: String,
     val category: Category,
     val description: String,
-    val latitude: Double,
-    val longitude: Double,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
     val photoUrls: List<String>,
     val openingHours: String,
     val floor: Int? = null,
     val isAccessible: Boolean = false,
-    val lastUpdatedAt: Long
+    val lastUpdatedAt: Long,
+    val vectorId: String? = null,
+    val unit: String? = null,
+    val aliases: List<String> = emptyList(),
+    val professorNames: List<String> = emptyList()
 )

@@ -21,6 +21,8 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    sourceSets["androidTest"].assets.srcDir("schemas")
+
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -65,8 +67,6 @@ dependencies {
     implementation(libs.datetime)
     implementation(libs.coroutines.android)
 
-    implementation(libs.maps.compose)
-    implementation(libs.maps.utils)
     implementation(libs.location)
     implementation(libs.coil)
 

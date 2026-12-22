@@ -16,7 +16,7 @@ interface PoiRepository {
     /** Um único POI por id, útil para a Bottom Sheet e deep links. */
     fun observePoiById(id: String): Flow<Poi?>
 
-    /** Busca textual (nome, bloco, categoria) — também 100% local. */
+    /** Busca textual (nome, bloco, unidade, categoria, apelidos e professores) — também 100% local. */
     fun searchPois(query: String): Flow<List<Poi>>
 
     /** Busca o catálogo no Supabase e faz upsert no Room. Requer rede. */
