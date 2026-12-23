@@ -1,8 +1,21 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
 }
+
+val localConfig = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+}
+val supabaseUrl = localConfig.getProperty("SUPABASE_URL", "").trim()
+val publishableKey = localConfig.getProperty("SUPABASE_PUBLISHABLE_KEY", "").trim()
+require(
+    (supabaseUrl.isEmpty() && publishableKey.isEmpty()) ||
+        (supabaseUrl.matches(Regex("https://[a-z0-9-]+[.]supabase[.]co")) &&
+            publishableKey.matches(Regex("sb_publishable_[A-Za-z0-9_-]+")))
+) { "Configure SUPABASE_URL e SUPABASE_PUBLISHABLE_KEY em local.properties com a URL do projeto e a chave publicável." }
 
 android {
     namespace = "com.ricardocarvalho.mapacampusrussas"
@@ -12,6 +25,8 @@ android {
         applicationId = "com.ricardocarvalho.mapacampusrussas"
         minSdk = 26
         targetSdk = 35
+        buildConfigField("String", "SUPABASE_URL", "\"${supabaseUrl}\"")
+        buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", "\"${publishableKey}\"")
         versionCode = 1
         versionName = "1.0"
 
@@ -19,6 +34,10 @@ android {
     }
 
     sourceSets["androidTest"].assets.srcDir(project(":shared").file("schemas"))
+
+    testOptions.unitTests.all {
+        it.systemProperty("liveCatalog", providers.gradleProperty("liveCatalog").orElse("false").get())
+    }
 
     buildTypes {
         release {
@@ -37,6 +56,7 @@ android {
         jvmTarget = "11"
     }
     buildFeatures {
+        buildConfig = true
         compose = true
     }
 }

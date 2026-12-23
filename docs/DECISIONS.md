@@ -42,7 +42,7 @@ APK. Mudanças estruturais exigem nova versão do aplicativo.
 | `unit`, `block` | Unidade e bloco quando aplicáveis. Sem código de sala separado. |
 | `category` | Persistir o nome da constante entre as [24 categorias](../shared/src/commonMain/kotlin/com/ricardocarvalho/mapacampusrussas/domain/model/Category.kt). |
 | `name`, `aliases` | Nome, apelidos e siglas para pesquisa. |
-| `professorNames` | Lista local dos docentes da sala. Planejar registros relacionados no Supabase, apenas com nomes institucionais públicos. |
+| `professorNames` | Lista local dos docentes da sala. Usar registros relacionados no Supabase, apenas com nomes institucionais públicos. |
 | Demais campos | Descrição, fotos, horário do ambiente, acessibilidade e última atualização. Latitude e longitude individuais são opcionais. |
 
 O Room 2 é a versão do esquema local. A migração 1 → 2 mantém os registros e

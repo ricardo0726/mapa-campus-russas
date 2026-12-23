@@ -47,6 +47,7 @@ Em desenvolvimento.
 - ✅ Plantas SVG v1 incluídas no APK — [térreo](shared/src/commonMain/composeResources/files/maps/v1/floor_0.svg) e [primeiro andar](shared/src/commonMain/composeResources/files/maps/v1/floor_1.svg)
 - ✅ **PostgreSQL** — tabelas de ambientes, professores e versões, políticas de leitura e testes locais
 - ✅ **Supabase** — catálogo publicado com seis locais iniciais, leitura validada pela API e bucket público `poi-photos`
+- ✅ **Leitura remota** — DTOs, cliente Supabase via Koin e consulta paginada por revisão no módulo compartilhado
 - [ ] Integrar o repositório e carregar o JSON inicial no Room
 - [ ] Verificar a versão do catálogo a cada 24 horas e sob demanda
 - [ ] Renderizar as plantas no Canvas e permitir a troca de andar
@@ -64,7 +65,7 @@ Em desenvolvimento.
 
 ```
 app/                       Aplicativo Android, Activity, permissões e testes instrumentados
-shared/src/commonMain/     Interface Compose, plantas SVG, domínio, DAO e preferências
+shared/src/commonMain/     Interface Compose, plantas SVG, domínio, dados locais e remotos
 shared/src/commonTest/     Testes dos casos de uso
 shared/src/androidMain/    Criação do Room e DataStore, migração, acentos e cores dinâmicas
 shared/schemas/            Histórico dos esquemas Room
@@ -75,17 +76,51 @@ Android é o único destino configurado. O módulo `shared` separa o código com
 APIs do Android. Uma versão para iOS ainda exige configurar o destino, implementar
 as integrações nativas e validar o aplicativo no macOS com Xcode.
 
+## Conexão com o catálogo
+
+A [fonte remota](shared/src/commonMain/kotlin/com/ricardocarvalho/mapacampusrussas/data/remote/PoiRemoteDataSource.kt)
+consulta `catalog_version` antes de ler `poi_view`. Se a revisão do catálogo e a
+versão da planta coincidirem com as locais, a consulta termina sem baixar os locais.
+Caso contrário, ela lê as páginas em ordem de ID, confere a quantidade e verifica
+novamente a revisão. Dados incompletos ou de revisões diferentes geram erro.
+A gravação no Room e a sincronização periódica ainda estão pendentes.
+
+Para consultar o Supabase, acrescente as duas propriedades ao arquivo
+`local.properties` na raiz do projeto, preservando `sdk.dir`. Substitua os exemplos
+pelos valores do painel do projeto e sincronize o Gradle.
+
+```properties
+SUPABASE_URL=https://seu-projeto.supabase.co
+SUPABASE_PUBLISHABLE_KEY=sb_publishable_exemplo
+```
+
+O arquivo fica fora do Git. Os valores entram no APK, portanto use somente a
+chave publicável. O acesso depende das políticas de leitura do banco.
+Sem essas duas propriedades, o app ainda compila e abre a tela inicial.
+
 ## 🧪 Testes unitários
 
 Os 10 testes de [PoiUseCasesTest](shared/src/commonTest/kotlin/com/ricardocarvalho/mapacampusrussas/domain/usecase/PoiUseCasesTest.kt)
 verificam a busca, as atualizações do catálogo, os detalhes por ID e os resultados
 da sincronização. Um repositório em memória simula os dados e as falhas de rede.
 
+Os testes de `PoiRemoteDataSourceTest` simulam a API com o MockEngine do Ktor.
+Eles cobrem revisão sem mudanças, paginação, campos opcionais, alterações durante
+a leitura, respostas incompletas e falhas de desserialização.
+
 Com o JDK e o Android SDK configurados, execute na raiz do projeto pelo PowerShell
 sem precisar de emulador ou credenciais do Supabase.
 
 ```powershell
 .\gradlew.bat :shared:testDebugUnitTest
+```
+
+Para validar a conexão real, configure as duas propriedades e use um projeto
+com pelo menos um local publicado. O teste opcional faz apenas leituras e
+confere se a segunda verificação dispensa o download.
+
+```powershell
+.\gradlew.bat :app:testDebugUnitTest -PliveCatalog=true --tests "*LiveCatalogTest"
 ```
 
 ## 🗄️ Testes de armazenamento local no Android
