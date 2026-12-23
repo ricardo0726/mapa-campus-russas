@@ -2,9 +2,6 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.ksp)
-    alias(libs.plugins.hilt)
 }
 
 android {
@@ -21,7 +18,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    sourceSets["androidTest"].assets.srcDir("schemas")
+    sourceSets["androidTest"].assets.srcDir(project(":shared").file("schemas"))
 
     buildTypes {
         release {
@@ -44,31 +41,15 @@ android {
     }
 }
 
-ksp {
-    arg("room.schemaLocation", "$projectDir/schemas")
-}
-
 dependencies {
-    implementation(libs.hilt.android)
-    ksp(libs.hilt.compiler)
-    implementation(libs.androidx.hilt.navigation)
-    implementation(libs.androidx.hilt.work)
-    ksp(libs.androidx.hilt.compiler)
-
-    implementation(libs.room.runtime)
-    implementation(libs.room.ktx)
-    ksp(libs.room.compiler)
-    implementation(libs.datastore)
+    implementation(project(":shared"))
+    implementation(libs.koin.android)
     implementation(libs.work)
 
-    implementation(libs.supabase.postgrest)
     implementation(libs.ktor.okhttp)
-    implementation(libs.serialization.json)
-    implementation(libs.datetime)
     implementation(libs.coroutines.android)
 
     implementation(libs.location)
-    implementation(libs.coil)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

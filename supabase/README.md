@@ -26,9 +26,9 @@ select id, name, vector_id, professor_names from public.poi_view order by name;
 ## Administração
 
 Use o Table Editor para cadastrar ambientes em `poi`. O campo `vector_id` deve coincidir
-com um elemento selecionável da [planta](../app/src/main/assets/maps/v1).
+com um elemento selecionável da [planta](../shared/src/commonMain/composeResources/files/maps/v1).
 Use 0 para o térreo, 1 para o primeiro andar e NULL para áreas externas.
-As categorias seguem [Category.kt](../app/src/main/java/com/ricardocarvalho/mapacampusrussas/domain/model/Category.kt).
+As categorias seguem [Category.kt](../shared/src/commonMain/kotlin/com/ricardocarvalho/mapacampusrussas/domain/model/Category.kt).
 Em `professors`, informe apenas nomes institucionais públicos e vincule cada um ao UUID
 da sala pelo campo `poi_id`. Excluir uma sala remove os respectivos vínculos e registros
 de professores. Para ocultá-la sem perder esses dados, desmarque `published`.

@@ -3,8 +3,6 @@ package com.ricardocarvalho.mapacampusrussas.data.local
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.ricardocarvalho.mapacampusrussas.di.LocalStorageEntryPoint
-import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -18,6 +16,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
+import org.koin.core.context.GlobalContext
 
 @RunWith(AndroidJUnit4::class)
 class LocalStorageTest {
@@ -27,12 +26,12 @@ class LocalStorageTest {
     val folder = TemporaryFolder(context.cacheDir)
 
     @Test
-    fun hiltSharesDatabaseAndProvidesLocalDependencies() {
-        val graph = EntryPointAccessors.fromApplication(context, LocalStorageEntryPoint::class.java)
-        assertSame(graph.database(), graph.database())
-        assertSame(graph.database().poiDao(), graph.poiDao())
-        assertNotNull(graph.database().openHelper.databaseName)
-        assertNotNull(graph.syncPreferences())
+    fun koinSharesDatabaseAndProvidesLocalDependencies() {
+        val graph = GlobalContext.get()
+        assertSame(graph.get<AppDatabase>(), graph.get<AppDatabase>())
+        assertSame(graph.get<AppDatabase>().poiDao(), graph.get<PoiDao>())
+        assertNotNull(graph.get<AppDatabase>().openHelper.databaseName)
+        assertNotNull(graph.get<SyncPreferences>())
     }
 
     @Test

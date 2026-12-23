@@ -3,9 +3,19 @@
 Este registro reúne as decisões de produto e arquitetura. O [README](../README.md)
 acompanha as entregas. As versões abaixo indicam o escopo planejado.
 
+## Plataformas
+
+A v1.0 é exclusiva para Android. Usamos Kotlin Multiplatform e Compose Multiplatform
+para compartilhar a lógica e a interface caso outra plataforma seja adotada.
+O módulo `:app` inicia o Koin e exibe a interface de `:shared`. O código comum
+fica em `commonMain`. As integrações que exigem Context, SQLite do Android ou
+outras APIs da plataforma ficam em `androidMain` ou no aplicativo Android.
+A localização e o agendamento via WorkManager continuarão específicos do Android.
+O projeto ainda não inclui um destino iOS.
+
 ## Planta e localização
 
-O aplicativo usa [duas plantas SVG locais](../app/src/main/assets/maps/v1), uma por
+O aplicativo usa [duas plantas SVG locais](../shared/src/commonMain/composeResources/files/maps/v1), uma por
 andar, com a mesma orientação e o mesmo sistema de coordenadas. O diretório
 `v1` identifica a primeira revisão do conjunto. A v1.0 distribui as plantas no
 APK. Mudanças estruturais exigem nova versão do aplicativo.
@@ -30,7 +40,7 @@ APK. Mudanças estruturais exigem nova versão do aplicativo.
 | `vectorId` | ID do elemento SVG. Validar o vínculo antes de publicar. Pode ficar nulo em dados antigos sem correspondência. |
 | `floor` | 0 para térreo, 1 para primeiro andar e nulo para locais independentes do andar. |
 | `unit`, `block` | Unidade e bloco quando aplicáveis. Sem código de sala separado. |
-| `category` | Persistir o nome da constante entre as [24 categorias](../app/src/main/java/com/ricardocarvalho/mapacampusrussas/domain/model/Category.kt). |
+| `category` | Persistir o nome da constante entre as [24 categorias](../shared/src/commonMain/kotlin/com/ricardocarvalho/mapacampusrussas/domain/model/Category.kt). |
 | `name`, `aliases` | Nome, apelidos e siglas para pesquisa. |
 | `professorNames` | Lista local dos docentes da sala. Planejar registros relacionados no Supabase, apenas com nomes institucionais públicos. |
 | Demais campos | Descrição, fotos, horário do ambiente, acessibilidade e última atualização. Latitude e longitude individuais são opcionais. |

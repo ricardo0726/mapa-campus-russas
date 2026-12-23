@@ -5,7 +5,7 @@ Universidade Federal do Ceará (UFC) — salas, blocos, laboratórios e serviço
 com busca, detalhes e suporte offline.
 
 ![Kotlin](https://img.shields.io/badge/Kotlin-100%25-7F52FF?logo=kotlin&logoColor=white)
-![Jetpack Compose](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?logo=jetpackcompose&logoColor=white)
+![Compose Multiplatform](https://img.shields.io/badge/UI-Compose%20Multiplatform-4285F4?logo=jetpackcompose&logoColor=white)
 ![Status](https://img.shields.io/badge/status-em%20desenvolvimento-yellow)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
@@ -23,11 +23,11 @@ Veja as [decisões de produto e arquitetura](docs/DECISIONS.md).
 
 ## 🧱 Tecnologias em uso e planejadas
 
-- **Kotlin** + **Jetpack Compose** (UI 100% declarativa)
+- **Kotlin Multiplatform** + **Compose Multiplatform** (UI 100% declarativa)
 - **Clean Architecture** + **MVVM** + **Unidirectional Data Flow (UDF)**
 - **Room** — persistência local, fonte única de verdade (offline-first)
 - **Supabase** — [esquema PostgreSQL do catálogo](supabase/README.md) e Storage para fotos
-- **Hilt** — injeção de dependência
+- **Koin** — injeção de dependência
 - **Coroutines + Flow** — concorrência e reatividade
 - **Compose Canvas** — renderização planejada dos SVGs próprios
 - **Fused Location Provider** — localização externa aproximada (planejada)
@@ -38,13 +38,13 @@ Veja as [decisões de produto e arquitetura](docs/DECISIONS.md).
 Em desenvolvimento.
 
 - ✅ **Camada Domain** (modelos, use cases, contrato do repositório)
-- ✅ **Configuração do Gradle, KSP e Hilt**
+- ✅ **Kotlin Multiplatform e Compose Multiplatform** — Android como único destino
 - ✅ **Testes unitários dos quatro casos de uso do domínio**
 - ✅ **Room** — esquema v2 e migração a partir da v1
-- ✅ **Hilt** — banco Room em disco e DAO compartilhados pelo aplicativo
+- ✅ **Koin** — banco Room em disco e DAO compartilhados pelo aplicativo
 - ✅ **DataStore** — armazenamento do horário da última sincronização bem-sucedida
 - ✅ **Catálogo local** — 24 categorias, vínculo com vetores e busca local por unidade, siglas e professores
-- ✅ Plantas SVG v1 incluídas no APK — [térreo](app/src/main/assets/maps/v1/floor_0.svg) e [primeiro andar](app/src/main/assets/maps/v1/floor_1.svg)
+- ✅ Plantas SVG v1 incluídas no APK — [térreo](shared/src/commonMain/composeResources/files/maps/v1/floor_0.svg) e [primeiro andar](shared/src/commonMain/composeResources/files/maps/v1/floor_1.svg)
 - ✅ **PostgreSQL** — tabelas de ambientes, professores e versões, políticas de leitura e testes locais
 - ✅ **Supabase** — catálogo publicado com seis locais iniciais, leitura validada pela API e bucket público `poi-photos`
 - [ ] Integrar o repositório e carregar o JSON inicial no Room
@@ -63,18 +63,21 @@ Em desenvolvimento.
 ## 🏗️ Arquitetura
 
 ```
-presentation/  Compose UI + ViewModels
-domain/        Modelos, contratos de repositório e use cases (Kotlin puro)
-data/          Room (local) + Supabase (remoto), estratégia offline-first
-di/            Módulos Hilt
+app/                       Aplicativo Android, Activity, permissões e testes instrumentados
+shared/src/commonMain/     Interface Compose, plantas SVG, domínio, DAO e preferências
+shared/src/commonTest/     Testes dos casos de uso
+shared/src/androidMain/    Criação do Room e DataStore, migração, acentos e cores dinâmicas
+shared/schemas/            Histórico dos esquemas Room
+supabase/                  Migração, dados iniciais e testes PostgreSQL
 ```
 
-Detalhes completos das decisões de arquitetura serão documentados aqui
-conforme o projeto avança.
+Android é o único destino configurado. O módulo `shared` separa o código comum das
+APIs do Android. Uma versão para iOS ainda exige configurar o destino, implementar
+as integrações nativas e validar o aplicativo no macOS com Xcode.
 
 ## 🧪 Testes unitários
 
-Os 10 testes de [PoiUseCasesTest](app/src/test/java/com/ricardocarvalho/mapacampusrussas/domain/usecase/PoiUseCasesTest.kt)
+Os 10 testes de [PoiUseCasesTest](shared/src/commonTest/kotlin/com/ricardocarvalho/mapacampusrussas/domain/usecase/PoiUseCasesTest.kt)
 verificam a busca, as atualizações do catálogo, os detalhes por ID e os resultados
 da sincronização. Um repositório em memória simula os dados e as falhas de rede.
 
@@ -82,14 +85,14 @@ Com o JDK e o Android SDK configurados, execute na raiz do projeto pelo PowerShe
 sem precisar de emulador ou credenciais do Supabase.
 
 ```powershell
-.\gradlew.bat :app:testDebugUnitTest
+.\gradlew.bat :shared:testDebugUnitTest
 ```
 
 ## 🗄️ Testes de armazenamento local no Android
 
-Os testes de `PoiDaoTest` verificam leitura, atualização e pesquisa em memória.
+`AppTest` abre a tela compartilhada pela Activity Android. Os testes de `PoiDaoTest` verificam leitura, atualização e pesquisa em memória.
 `MigrationTest` abre uma base criada com o esquema v1 e valida a migração para v2.
-Os três testes de `LocalStorageTest` verificam as dependências fornecidas pelo Hilt,
+Os três testes de `LocalStorageTest` verificam as dependências fornecidas pelo Koin,
 a ausência de horário antes da primeira sincronização e a leitura do último horário
 após reabrir o DataStore. As gravações usam arquivos temporários isolados.
 
@@ -102,7 +105,7 @@ Com um emulador ou dispositivo conectado, execute na raiz do projeto
 ## ▶️ Como rodar
 
 Abra o projeto no Android Studio com o SDK 35 instalado, sincronize o Gradle e
-execute o módulo `app`. A tela ainda é a inicial do projeto. O mapa e o catálogo
+execute o módulo `app`. A tela inicial exibe apenas `MapaCampusRussas`. O mapa e o catálogo
 não estão conectados à interface. Para gerar o APK de debug pelo PowerShell,
 execute `.\gradlew.bat :app:assembleDebug`.
 

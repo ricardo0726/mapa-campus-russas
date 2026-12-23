@@ -20,5 +20,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "MapaCampusRussas"
-include(":app")
- 
+include(":app", ":shared")
