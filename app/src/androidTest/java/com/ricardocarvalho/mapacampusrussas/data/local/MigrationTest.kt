@@ -35,7 +35,10 @@ class MigrationTest {
             val database = Room.databaseBuilder(context, AppDatabase::class.java, file)
                 .addMigrations(MIGRATION_1_2).build()
             try {
-                val rows = database.poiDao().observePois().first().associateBy { it.id }
+                val dao = database.poiDao()
+                assertNull(dao.revision())
+                InitialCatalog(dao).ensureLoaded()
+                val rows = dao.observePois().first().associateBy { it.id }
                 assertEquals(3, rows.size)
                 assertEquals(Category.BIBLIOTECA, rows.getValue("BIBLIOTECA").category)
                 assertEquals(2, rows.values.count { it.category == Category.OUTRO })

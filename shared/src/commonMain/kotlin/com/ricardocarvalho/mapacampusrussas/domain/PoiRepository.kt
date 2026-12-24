@@ -19,7 +19,7 @@ interface PoiRepository {
     /** Busca textual (nome, bloco, unidade, categoria, apelidos e professores) — também 100% local. */
     fun searchPois(query: String): Flow<List<Poi>>
 
-    /** Busca o catálogo no Supabase e faz upsert no Room. Requer rede. */
+    /** Verifica a revisão e substitui o catálogo local se houver mudanças. Requer rede. */
     suspend fun syncWithRemote(): Result<Unit>
 
     /** Timestamp da última sincronização bem-sucedida, ou null se nunca sincronizou. */

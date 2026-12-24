@@ -40,7 +40,7 @@ Em desenvolvimento.
 - ✅ **Camada Domain** (modelos, use cases, contrato do repositório)
 - ✅ **Kotlin Multiplatform e Compose Multiplatform** — Android como único destino
 - ✅ **Testes unitários dos quatro casos de uso do domínio**
-- ✅ **Room** — esquema v2 e migração a partir da v1
+- ✅ **Room** — esquema v3 com migrações a partir das versões 1 e 2
 - ✅ **Koin** — banco Room em disco e DAO compartilhados pelo aplicativo
 - ✅ **DataStore** — armazenamento do horário da última sincronização bem-sucedida
 - ✅ **Catálogo local** — 24 categorias, vínculo com vetores e busca local por unidade, siglas e professores
@@ -48,7 +48,7 @@ Em desenvolvimento.
 - ✅ **PostgreSQL** — tabelas de ambientes, professores e versões, políticas de leitura e testes locais
 - ✅ **Supabase** — catálogo publicado com seis locais iniciais, leitura validada pela API e bucket público `poi-photos`
 - ✅ **Leitura remota** — DTOs, cliente Supabase via Koin e consulta paginada por revisão no módulo compartilhado
-- [ ] Integrar o repositório e carregar o JSON inicial no Room
+- ✅ **Catálogo offline** — carga inicial do JSON, consultas locais e sincronização explícita pelo repositório
 - [ ] Verificar a versão do catálogo a cada 24 horas e sob demanda
 - [ ] Renderizar as plantas no Canvas e permitir a troca de andar
 - [ ] Aplicar texturas discretas ao mapa vetorial 2D, com vegetação ilustrada, sombras suaves e demarcações de vagas
@@ -68,7 +68,7 @@ Em desenvolvimento.
 ```
 app/                       Aplicativo Android, Activity, permissões e testes instrumentados
 shared/src/commonMain/     Interface Compose, plantas SVG, domínio, dados locais e remotos
-shared/src/commonTest/     Testes dos casos de uso
+shared/src/commonTest/     Testes dos casos de uso e da API simulada
 shared/src/androidMain/    Criação do Room e DataStore, migração, acentos e cores dinâmicas
 shared/schemas/            Histórico dos esquemas Room
 supabase/                  Migração, dados iniciais e testes PostgreSQL
@@ -78,6 +78,18 @@ Android é o único destino configurado. O módulo `shared` separa o código com
 APIs do Android. Uma versão para iOS ainda exige configurar o destino, implementar
 as integrações nativas e validar o aplicativo no macOS com Xcode.
 
+## Catálogo offline
+
+Na primeira abertura, o app importa [seis locais do campus](shared/src/commonMain/composeResources/files/catalog.json)
+para o Room. A cópia incluída no APK permite consultar o RU, o bicicletário e os
+quatro estacionamentos sem internet. Ela não substitui dados de instalações anteriores
+nem repõe locais removidos após uma sincronização.
+
+O [repositório](shared/src/commonMain/kotlin/com/ricardocarvalho/mapacampusrussas/data/repository/PoiRepositoryImpl.kt)
+fornece listas, detalhes e buscas a partir do Room. O Koin só resolve o cliente
+remoto quando o aplicativo solicita uma sincronização. Importar o JSON não
+conta como uma verificação do servidor.
+
 ## Conexão com o catálogo
 
 A [fonte remota](shared/src/commonMain/kotlin/com/ricardocarvalho/mapacampusrussas/data/remote/PoiRemoteDataSource.kt)
@@ -85,7 +97,11 @@ consulta `catalog_version` antes de ler `poi_view`. Se a revisão do catálogo e
 versão da planta coincidirem com as locais, a consulta termina sem baixar os locais.
 Caso contrário, ela lê as páginas em ordem de ID, confere a quantidade e verifica
 novamente a revisão. Dados incompletos ou de revisões diferentes geram erro.
-A gravação no Room e a sincronização periódica ainda estão pendentes.
+O repositório converte os dados e substitui os locais e a revisão na mesma
+transação do Room. Assim, locais retirados de publicação saem do catálogo.
+Falhas de rede, dados inválidos, plantas incompatíveis ou erros na transação
+preservam o catálogo anterior. O DataStore registra o horário depois do sucesso,
+inclusive quando a revisão já está atualizada. O agendamento ainda está pendente.
 
 Para consultar o Supabase, acrescente as duas propriedades ao arquivo
 `local.properties` na raiz do projeto, preservando `sdk.dir`. Substitua os exemplos
@@ -128,7 +144,10 @@ confere se a segunda verificação dispensa o download.
 ## 🗄️ Testes de armazenamento local no Android
 
 `AppTest` abre a tela compartilhada pela Activity Android. Os testes de `PoiDaoTest` verificam leitura, atualização e pesquisa em memória.
-`MigrationTest` abre uma base criada com o esquema v1 e valida a migração para v2.
+`MigrationTest` abre uma base criada com o esquema v1 e valida as migrações até a v3.
+`PoiRepositoryTest` verifica o uso offline, a integração com o Koin, os resultados
+de busca e a atualização do catálogo. Também testa cancelamento, remoção de todos
+os locais e preservação dos dados diante de falhas, usando respostas simuladas.
 Os três testes de `LocalStorageTest` verificam as dependências fornecidas pelo Koin,
 a ausência de horário antes da primeira sincronização e a leitura do último horário
 após reabrir o DataStore. As gravações usam arquivos temporários isolados.

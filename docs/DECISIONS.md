@@ -60,10 +60,15 @@ A evolução para o estilo semirrealista ainda não tem versão definida.
 | `professorNames` | Lista local dos docentes da sala. Usar registros relacionados no Supabase, apenas com nomes institucionais públicos. |
 | Demais campos | Descrição, fotos, horário do ambiente, acessibilidade e última atualização. Latitude e longitude individuais são opcionais. |
 
-O Room 2 é a versão do esquema local. A migração 1 → 2 mantém os registros e
+O esquema local do Room está na versão 3. A migração 1 → 2 mantém os registros e
 coordenadas. `BLOCO_DIDATICO` e `ESTACIONAMENTO` passam a `OUTRO` até revisão,
 pois os valores antigos não identificam o tipo de ambiente ou veículo.
 Não deduzir vetores ou unidades a partir do nome do local.
+
+A migração 2 → 3 cria a tabela `catalog_revision`. A ausência de uma revisão
+indica que o catálogo ainda não foi confirmado pelo servidor. Carregar o JSON
+apenas se não houver locais nem revisão. Um catálogo remoto vazio confirmado
+continua vazio. Só aplicar revisões compatíveis com a versão da planta no APK.
 
 ## Dados e sincronização da v1.0
 
