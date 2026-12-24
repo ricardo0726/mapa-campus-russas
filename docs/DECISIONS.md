@@ -32,6 +32,21 @@ APK. Mudanças estruturais exigem nova versão do aplicativo.
 - Calibrar separadamente pontos de referência GPS ↔ SVG e validar em campo.
   O desenho é aproximado. A posição GPS não identifica sala ou andar.
 
+### Estilo visual do mapa
+
+Na v1.0, usar um mapa vetorial 2D texturizado em vista superior. Diferenciar
+grama, concreto, asfalto e pisos com texturas discretas. Usar vegetação
+ilustrada, demarcações de vagas e sombras suaves sem prejudicar a leitura de
+rótulos, limites e destaques de seleção.
+
+Manter as texturas em recursos locais separados dos SVGs para uso offline.
+Os SVGs definem a geometria e os IDs. Elementos decorativos não interceptam
+toques nem exigem cadastros no catálogo.
+
+Em versões futuras, avaliar a combinação das texturas com efeitos de
+profundidade aparente (2.5D), como volume nas paredes e sombras projetadas.
+A evolução para o estilo semirrealista ainda não tem versão definida.
+
 ## Contrato do catálogo
 
 | Campo | Decisão |

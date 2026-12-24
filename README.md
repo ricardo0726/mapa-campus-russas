@@ -51,6 +51,7 @@ Em desenvolvimento.
 - [ ] Integrar o repositório e carregar o JSON inicial no Room
 - [ ] Verificar a versão do catálogo a cada 24 horas e sob demanda
 - [ ] Renderizar as plantas no Canvas e permitir a troca de andar
+- [ ] Aplicar texturas discretas ao mapa vetorial 2D, com vegetação ilustrada, sombras suaves e demarcações de vagas
 - [ ] Interface de pesquisa, filtros, favoritos e histórico local
 - [ ] Detalhes do POI (Bottom Sheet)
 - [ ] Localização do usuário no mapa enquanto o app estiver aberto
@@ -60,6 +61,7 @@ Em desenvolvimento.
 ### Após a v1.0
 
 - [ ] Rotas com origem e destino manuais, links diretos e fotos offline opcionais
+- [ ] Avaliar um estilo semirrealista com texturas e profundidade aparente (2.5D)
 
 ## 🏗️ Arquitetura
 
