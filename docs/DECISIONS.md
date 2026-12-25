@@ -80,7 +80,9 @@ continua vazio. Só aplicar revisões compatíveis com a versão da planta no AP
   calibração com o app. O Room alimenta a interface.
 - Consultar a versão do catálogo antes de baixar dados. Ao abrir, verificar se
   nunca houve sucesso ou se passaram 24 horas. Usar também WorkManager com
-  intervalo de 24 horas e rede disponível. Permitir atualização manual.
+  intervalo de 24 horas e rede disponível. O Android pode adiar a execução.
+  Reavaliar o prazo quando a conexão voltar com o app visível. Permitir
+  atualização manual sem esperar o intervalo. Nos dois casos, verificar a revisão.
 - Evitar trabalho simultâneo. Atualizar o catálogo em transação e preservar os
   dados locais em caso de falha. Registrar a verificação bem-sucedida mesmo se
   a versão estiver igual. Não confundir versão remota, versão do SVG e esquema Room.

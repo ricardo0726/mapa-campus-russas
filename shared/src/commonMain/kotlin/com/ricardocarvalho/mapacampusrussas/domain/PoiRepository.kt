@@ -19,8 +19,8 @@ interface PoiRepository {
     /** Busca textual (nome, bloco, unidade, categoria, apelidos e professores) — também 100% local. */
     fun searchPois(query: String): Flow<List<Poi>>
 
-    /** Verifica a revisão e substitui o catálogo local se houver mudanças. Requer rede. */
-    suspend fun syncWithRemote(): Result<Unit>
+    /** A verificação manual ignora o intervalo, mas só baixa revisões diferentes. */
+    suspend fun syncWithRemote(automatic: Boolean = false): Result<Unit>
 
     /** Timestamp da última sincronização bem-sucedida, ou null se nunca sincronizou. */
     suspend fun getLastSyncTimestamp(): Long?

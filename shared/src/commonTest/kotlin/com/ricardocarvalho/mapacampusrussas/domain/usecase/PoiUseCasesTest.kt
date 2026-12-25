@@ -117,7 +117,7 @@ private class FakePoiRepository(var pois: Flow<List<Poi>>) : PoiRepository {
         return flowOf(matches)
     }
 
-    override suspend fun syncWithRemote(): Result<Unit> {
+    override suspend fun syncWithRemote(automatic: Boolean): Result<Unit> {
         syncCalls++
         return syncResult
     }

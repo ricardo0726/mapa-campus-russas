@@ -6,5 +6,6 @@ import com.ricardocarvalho.mapacampusrussas.domain.PoiRepository
 class SyncPoiDataUseCase(
     private val repository: PoiRepository
 ) {
-    suspend operator fun invoke(): Result<Unit> = repository.syncWithRemote()
+    suspend operator fun invoke(automatic: Boolean = false): Result<Unit> =
+        repository.syncWithRemote(automatic)
 }

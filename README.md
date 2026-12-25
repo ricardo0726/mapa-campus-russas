@@ -31,7 +31,7 @@ Veja as [decisões de produto e arquitetura](docs/DECISIONS.md).
 - **Coroutines + Flow** — concorrência e reatividade
 - **Compose Canvas** — renderização planejada dos SVGs próprios
 - **Fused Location Provider** — localização externa aproximada (planejada)
-- **WorkManager** — verificação periódica do catálogo (planejada)
+- **WorkManager** — verificação periódica do catálogo com restrição de rede
 
 ## 🚧 Status do projeto
 
@@ -49,7 +49,8 @@ Em desenvolvimento.
 - ✅ **Supabase** — catálogo publicado com seis locais iniciais, leitura validada pela API e bucket público `poi-photos`
 - ✅ **Leitura remota** — DTOs, cliente Supabase via Koin e consulta paginada por revisão no módulo compartilhado
 - ✅ **Catálogo offline** — carga inicial do JSON, consultas locais e sincronização explícita pelo repositório
-- [ ] Verificar a versão do catálogo a cada 24 horas e sob demanda
+- ✅ **Sincronização automática** — monitoramento da conexão, intervalo de 24 horas e verificação ao abrir o app
+- [ ] Adicionar o controle de atualização manual à interface
 - [ ] Renderizar as plantas no Canvas e permitir a troca de andar
 - [ ] Aplicar texturas discretas ao mapa vetorial 2D, com vegetação ilustrada, sombras suaves e demarcações de vagas
 - [ ] Interface de pesquisa, filtros, favoritos e histórico local
@@ -101,7 +102,27 @@ O repositório converte os dados e substitui os locais e a revisão na mesma
 transação do Room. Assim, locais retirados de publicação saem do catálogo.
 Falhas de rede, dados inválidos, plantas incompatíveis ou erros na transação
 preservam o catálogo anterior. O DataStore registra o horário depois do sucesso,
-inclusive quando a revisão já está atualizada. O agendamento ainda está pendente.
+inclusive quando a revisão já está atualizada.
+
+### Quando o app consulta o servidor
+
+Com o Supabase configurado, o Android mantém uma tarefa periódica única no
+WorkManager com intervalo de 24 horas e exigência de rede. O sistema pode adiar
+a execução conforme a disponibilidade de conexão e as restrições de bateria.
+Enquanto a tela está visível, o [monitor de rede](app/src/main/java/com/ricardocarvalho/mapacampusrussas/sync/NetworkMonitor.kt)
+também solicita uma verificação ao abrir ou retomar o app com internet validada
+e quando a conexão volta.
+
+O repositório verifica o horário da última consulta bem-sucedida antes de acessar
+a rede. Se já houver uma revisão local e ainda não tiverem passado 24 horas,
+a tarefa termina sem consultar o Supabase. A chamada manual de
+`SyncPoiDataUseCase()` ignora o intervalo e continua verificando a revisão.
+A interface ainda não oferece um botão para essa ação.
+
+Em caso de falha temporária de conexão, timeout, limitação de requisições ou erro
+HTTP 5xx, cada tarefa permite até três novas tentativas com espera progressiva.
+O catálogo local continua disponível. Sem a configuração do Supabase, o app
+não agenda consultas remotas.
 
 Para consultar o Supabase, acrescente as duas propriedades ao arquivo
 `local.properties` na raiz do projeto, preservando `sdk.dir`. Substitua os exemplos
@@ -122,7 +143,8 @@ Os 10 testes de [PoiUseCasesTest](shared/src/commonTest/kotlin/com/ricardocarval
 verificam a busca, as atualizações do catálogo, os detalhes por ID e os resultados
 da sincronização. Um repositório em memória simula os dados e as falhas de rede.
 
-Os testes de `PoiRemoteDataSourceTest` simulam a API com o MockEngine do Ktor.
+`SyncPolicyTest` cobre a primeira consulta, o limite de 24 horas e o ajuste do
+relógio para trás. Os testes de `PoiRemoteDataSourceTest` simulam a API com o MockEngine do Ktor.
 Eles cobrem revisão sem mudanças, paginação, campos opcionais, alterações durante
 a leitura, respostas incompletas e falhas de desserialização.
 
@@ -148,6 +170,8 @@ confere se a segunda verificação dispensa o download.
 `PoiRepositoryTest` verifica o uso offline, a integração com o Koin, os resultados
 de busca e a atualização do catálogo. Também testa cancelamento, remoção de todos
 os locais e preservação dos dados diante de falhas, usando respostas simuladas.
+`CatalogSyncTest` confere o monitor de rede e o agendamento periódico único.
+`PoiRepositoryTest` também verifica concorrência, nova tentativa e consulta manual.
 Os três testes de `LocalStorageTest` verificam as dependências fornecidas pelo Koin,
 a ausência de horário antes da primeira sincronização e a leitura do último horário
 após reabrir o DataStore. As gravações usam arquivos temporários isolados.

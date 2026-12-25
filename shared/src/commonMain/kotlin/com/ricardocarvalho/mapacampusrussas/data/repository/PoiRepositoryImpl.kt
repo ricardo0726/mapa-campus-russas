@@ -9,6 +9,7 @@ import com.ricardocarvalho.mapacampusrussas.data.mapper.toEntity
 import com.ricardocarvalho.mapacampusrussas.data.remote.CatalogVersionDto
 import com.ricardocarvalho.mapacampusrussas.data.remote.PoiRemoteDataSource
 import com.ricardocarvalho.mapacampusrussas.domain.PoiRepository
+import com.ricardocarvalho.mapacampusrussas.domain.SyncPolicy
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
@@ -38,10 +39,15 @@ class PoiRepositoryImpl(
 
     override suspend fun getLastSyncTimestamp() = preferences.getLastSyncTimestamp()
 
-    override suspend fun syncWithRemote(): Result<Unit> = syncLock.withLock {
+    override suspend fun syncWithRemote(automatic: Boolean): Result<Unit> = syncLock.withLock {
         try {
             initial.ensureLoaded()
             val local = dao.revision()?.let { CatalogVersionDto(it.version, it.mapVersion) }
+            // Reavaliar dentro do bloqueio: outro pedido pode ter concluído enquanto esperávamos.
+            if (automatic && local != null &&
+                !SyncPolicy.isDue(getLastSyncTimestamp(), Clock.System.now().toEpochMilliseconds())
+            ) return@withLock Result.success(Unit)
+
             val catalog = remote().fetchIfChanged(local)
             if (catalog != null) {
                 val revision = catalog.revision

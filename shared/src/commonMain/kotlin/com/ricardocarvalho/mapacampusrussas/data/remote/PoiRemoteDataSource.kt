@@ -1,9 +1,13 @@
 package com.ricardocarvalho.mapacampusrussas.data.remote
 
 import io.github.jan.supabase.SupabaseClient
+import io.github.jan.supabase.exceptions.RestException
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.query.Count
 import io.github.jan.supabase.postgrest.query.Order
+
+/** Erros HTTP temporários que permitem nova tentativa com espera progressiva. */
+class TemporaryCatalogException(cause: Throwable) : Exception("Catálogo indisponível", cause)
 
 data class RemoteCatalog(val revision: CatalogVersionDto, val pois: List<PoiDto>)
 
@@ -13,7 +17,16 @@ interface PoiRemoteDataSource {
 }
 
 internal class SupabasePoiRemoteDataSource(private val client: SupabaseClient) : PoiRemoteDataSource {
-    override suspend fun fetchIfChanged(localRevision: CatalogVersionDto?): RemoteCatalog? {
+    override suspend fun fetchIfChanged(localRevision: CatalogVersionDto?): RemoteCatalog? = try {
+        readCatalog(localRevision)
+    } catch (error: RestException) {
+        if (error.statusCode in 500..599 || error.statusCode == 408 || error.statusCode == 429) {
+            throw TemporaryCatalogException(error)
+        }
+        throw error
+    }
+
+    private suspend fun readCatalog(localRevision: CatalogVersionDto?): RemoteCatalog? {
         val revision = readRevision()
         if (revision == localRevision) return null
 

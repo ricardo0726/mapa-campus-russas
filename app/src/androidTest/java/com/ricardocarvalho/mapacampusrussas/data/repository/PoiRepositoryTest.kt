@@ -17,6 +17,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -123,6 +124,34 @@ class PoiRepositoryTest {
         assertEquals(current, repository.observePois().first())
         assertEquals(3L, dao.revision()!!.version)
         assertEquals(time, repository.getLastSyncTimestamp())
+    }
+
+    @Test
+    fun concurrentAutomaticChecksShareOneDownloadAndManualCheckStillRuns() = runBlocking {
+        var calls = 0
+        response = { local ->
+            calls++
+            if (local == null) RemoteCatalog(revision, listOf(room)) else null
+        }
+        val first = async { repository.syncWithRemote(automatic = true) }
+        val second = async { repository.syncWithRemote(automatic = true) }
+        first.await().getOrThrow()
+        second.await().getOrThrow()
+        assertEquals(1, calls)
+        repository.syncWithRemote().getOrThrow()
+        assertEquals(2, calls)
+        preferences.recordSuccessfulSync(1L)
+        repository.syncWithRemote(automatic = true).getOrThrow()
+        assertEquals(3, calls)
+    }
+
+    @Test
+    fun automaticCheckCanRetryAfterFailure() = runBlocking {
+        assertTrue(repository.syncWithRemote(automatic = true).isFailure)
+        assertNull(repository.getLastSyncTimestamp())
+        response = { RemoteCatalog(revision, listOf(room)) }
+        repository.syncWithRemote(automatic = true).getOrThrow()
+        assertEquals(3L, dao.revision()!!.version)
     }
 
     @Test(expected = CancellationException::class)

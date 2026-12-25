@@ -8,6 +8,7 @@ import io.ktor.client.engine.mock.MockRequestHandler
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.SerializationException
@@ -101,6 +102,13 @@ class PoiRemoteDataSourceTest {
             else respond("[{}]", headers = headersOf(HttpHeaders.ContentRange, "0-0/1"))
         }) { source ->
             assertFailsWith<SerializationException> { source.fetchIfChanged(null) }
+        }
+    }
+
+    @Test
+    fun temporaryServerErrorsCanBeRetried() = runTest {
+        withSource({ respond("""{"message":"indisponível","code":"503"}""", HttpStatusCode.ServiceUnavailable) }) {
+            assertFailsWith<TemporaryCatalogException> { it.fetchIfChanged(null) }
         }
     }
 
